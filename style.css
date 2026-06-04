@@ -54,6 +54,7 @@ body {
   font-size: 15px;
   line-height: 1.45;
   color: var(--text-primary);
+  padding: 3.25rem 0.75rem 0.75rem;
   background: var(--bg-deep);
   background-image:
     radial-gradient(ellipse 120% 80% at 50% -20%, rgba(255, 59, 74, 0.08), transparent 50%),
@@ -70,6 +71,65 @@ body {
 
 [hidden] {
   display: none !important;
+}
+
+/* ---------- 语言切换（固定右上角） ---------- */
+
+.lang-toolbar {
+  position: fixed;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.65rem;
+  background: rgba(18, 22, 28, 0.92);
+  border: 1px solid var(--border-glow);
+  border-radius: 6px;
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.45),
+    0 0 12px rgba(57, 255, 138, 0.08);
+  backdrop-filter: blur(8px);
+}
+
+.lang-toolbar__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+  white-space: nowrap;
+}
+
+.lang-toolbar__select {
+  min-width: 6.5rem;
+  padding: 0.35rem 1.75rem 0.35rem 0.55rem;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent-green);
+  background-color: var(--bg-elevated);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%238b9aab' d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.5rem center;
+  border: 1px solid var(--border-dim);
+  border-radius: 4px;
+  cursor: pointer;
+  appearance: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.lang-toolbar__select:hover,
+.lang-toolbar__select:focus {
+  border-color: var(--accent-green);
+  box-shadow: 0 0 10px rgba(57, 255, 138, 0.2);
+  outline: none;
+}
+
+.lang-toolbar__select option {
+  background: var(--bg-panel);
+  color: var(--text-primary);
 }
 
 /* ---------- 按钮 ---------- */
@@ -132,6 +192,12 @@ body {
     0 24px 48px rgba(0, 0, 0, 0.6);
 }
 
+.overlay--start .overlay__panel.start-panel {
+  width: min(100%, 520px);
+  max-height: min(92vh, 900px);
+  overflow-y: auto;
+}
+
 .start-panel__title {
   margin: 0 0 0.35rem;
   font-size: 2rem;
@@ -142,15 +208,66 @@ body {
 }
 
 .start-panel__subtitle {
-  margin: 0 0 1.5rem;
+  margin: 0 0 1rem;
   color: var(--text-muted);
   font-size: 0.9rem;
+}
+
+/* ---------- 开始页 · 游戏规则说明 ---------- */
+
+.rules-container {
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.1rem;
+  background:
+    linear-gradient(145deg, rgba(38, 32, 28, 0.55) 0%, rgba(18, 22, 28, 0.75) 100%),
+    repeating-linear-gradient(
+      -3deg,
+      transparent,
+      transparent 3px,
+      rgba(255, 255, 255, 0.02) 3px,
+      rgba(255, 255, 255, 0.02) 6px
+    );
+  border: 1px solid rgba(92, 225, 255, 0.22);
+  border-radius: 8px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.rules-container__title {
+  margin: 0 0 0.65rem;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent-cyan);
+  text-align: center;
+}
+
+.rules-container__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rules-container__item {
+  position: relative;
+  margin: 0 0 0.55rem;
+  padding-left: 0.15rem;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.rules-container__item:last-child {
+  margin-bottom: 0;
 }
 
 .start-panel__form {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--border-dim);
 }
 
 .start-panel__label {

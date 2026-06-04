@@ -40,6 +40,225 @@ const MAX_MAJOR_ROUNDS = 4;
 const HUMAN_PLAYER_ID = 0;
 
 // ---------------------------------------------------------------------------
+// 国际化（i18n）
+// ---------------------------------------------------------------------------
+
+const i18n = {
+  zh: {
+    page_title: '拆炸弹 · Bomb Defusal',
+    title: '💣 拆炸弹',
+    subtitle: '找出全部引线，或在心理战中引爆炸弹',
+    lang_label: '语言',
+    round: '大轮',
+    turn: '本轮回合',
+    wire: '引线',
+    bomb: '炸弹',
+    safe: '安全',
+    cutter: '当前持刀',
+    bomb_idle: '未触发',
+    bomb_triggered: '已爆炸',
+    role_red: '好人',
+    role_black: '坏人',
+    role_label: '身份',
+    identity_hidden: '？？？',
+    you_player: '你 · 玩家 0',
+    you_short: '你',
+    player_prefix: '玩家',
+    zone_opponents: '对手席位',
+    select_players_label: '选择玩家人数（含你本人）',
+    players_hint: '对应 3–7 名 NPC 对手',
+    players_count: '{n} 人',
+    start_game: '开始游戏',
+    rules_title: '📜 游戏规则',
+    rule_1: '1. 阵营对抗：游戏分为好人（红）与坏人（黑）。双数人数时各半，单数时好人多一个。身份互相保密。',
+    rule_2: '2. 卡牌分布：每人 5 张手牌。牌库里有等同于玩家人数的【引线】和 1 枚【炸弹】，其余全为【安全牌】。',
+    rule_3: '3. 心理博弈：每轮开始前所有人需要宣告自己手中的引线和炸弹数量（允许撒谎迷惑对手）。',
+    rule_4: '4. 刀人传递：持刀者可抽取一人的手牌并公开。被抽牌的人获得下一把“刀”并继续抽牌。每轮抽牌次数等于总人数。',
+    rule_5: '5. 胜负判定：抽出所有【引线】则好人胜利；抽出【炸弹】或 4 轮结束未集齐引线则坏人胜利。',
+    confirm_btn: '确认报牌',
+    announce_title: '你的报牌 (可谎报)',
+    announce_wires: '宣称引线',
+    announce_bombs: '宣称炸弹',
+    your_hand: '你的手牌',
+    your_knife: '🔪 你持刀',
+    draw_hint: '点击上方对手背牌抽取',
+    draw_hint_phase: '你持有【刀】· 点击对手背牌抽牌',
+    win_red: '🎉 拆弹成功！好人胜利！',
+    win_black: '💥 炸弹爆炸！坏人胜利！',
+    end_title: '对局结束',
+    play_again: '再来一局',
+    round_overlay_title: '本轮结束',
+    round_overlay_text: '本轮结束，重新洗牌发牌',
+    round_overlay_text_next: '本轮结束！重新洗牌发牌（下轮每人最多 {n} 张）',
+    round_continue: '继续下一轮',
+    phase_wait: '等待开始…',
+    phase_first_knife: '开局抽签：【{name}】获得首刀！',
+    phase_announce: '第 {round} 大轮 · 请报牌（可谎报）',
+    phase_npc_thinking: 'NPC [{id}] 正在思考…',
+    phase_draw_result: '★ {holder} 从 {target} 处抽出【{card}】',
+    phase_npc_draw: '玩家 {holder} 抽牌 → {target}（{strategy}）',
+    role_reveal: '{name} → {role}（{code}）',
+    card_back_n: '第 {n} 张背牌',
+    knife_title: '行动权',
+    npc_knife_title: '当前持刀',
+  },
+  en: {
+    page_title: 'Defuse the Bomb',
+    title: '💣 Defuse the Bomb',
+    subtitle: 'Find all wires, or bluff your way to disaster',
+    lang_label: 'Language',
+    round: 'Round',
+    turn: 'Turn',
+    wire: 'Wire',
+    bomb: 'Bomb',
+    safe: 'Safe',
+    cutter: 'Current Cutter',
+    bomb_idle: 'Safe',
+    bomb_triggered: 'Detonated',
+    role_red: 'Good',
+    role_black: 'Bad',
+    role_label: 'Role',
+    identity_hidden: '???',
+    you_player: 'You · Player 0',
+    you_short: 'You',
+    player_prefix: 'Player',
+    zone_opponents: 'Opponents',
+    select_players_label: 'Players (including you)',
+    players_hint: '3–7 NPC opponents',
+    players_count: '{n} players',
+    start_game: 'Start Game',
+    rules_title: '📜 Game Rules',
+    rule_1: '1. Teams: Divided into Good (Red) and Bad (Black). Roles are kept secret.',
+    rule_2: '2. Cards: 5 cards per player. The deck has [Wires] equal to player count, 1 [Bomb], and the rest are [Safe Cards].',
+    rule_3: '3. Bluffing: Announce your count of Wires and Bombs each round. Lying is allowed!',
+    rule_4: '4. The Cutter: The player with the \'Knife\' draws one card from someone else. The target becomes the next cutter. Each round has draws equal to player count.',
+    rule_5: '5. Win/Loss: Good guys win if ALL Wires are found. Bad guys win immediately if the BOMB is drawn, or after 4 rounds if Wires aren\'t completed.',
+    confirm_btn: 'Confirm',
+    announce_title: 'Your Announcement (Can Lie)',
+    announce_wires: 'Claim wires',
+    announce_bombs: 'Claim bombs',
+    your_hand: 'Your Hand',
+    your_knife: '🔪 You hold the knife',
+    draw_hint: 'Click an opponent\'s face-down card',
+    draw_hint_phase: 'You have the knife · pick a card',
+    win_red: '🎉 Bomb Defused! Good Guys Win!',
+    win_black: '💥 BOOM! Bad Guys Win!',
+    end_title: 'Game Over',
+    play_again: 'Play Again',
+    round_overlay_title: 'Round Complete',
+    round_overlay_text: 'Reshuffling and redealing…',
+    round_overlay_text_next: 'Round over! Redealing (max {n} cards each next round)',
+    round_continue: 'Next Round',
+    phase_wait: 'Waiting to start…',
+    phase_first_knife: 'Opening draw: [{name}] gets the first knife!',
+    phase_announce: 'Round {round} · Submit your announcement',
+    phase_npc_thinking: 'NPC [{id}] is thinking…',
+    phase_draw_result: '★ {holder} drew [{card}] from {target}',
+    phase_npc_draw: 'Player {holder} → {target} ({strategy})',
+    role_reveal: '{name} → {role} ({code})',
+    card_back_n: 'Card {n}',
+    knife_title: 'Action',
+    npc_knife_title: 'Holds knife',
+  },
+};
+
+/** 默认语言：中文 */
+let currentLang = 'zh';
+
+/**
+ * 读取当前语言文案；缺失时回退到中文键值。
+ */
+function t(key) {
+  const pack = i18n[currentLang] || i18n.zh;
+  return pack[key] ?? i18n.zh[key] ?? key;
+}
+
+/** 带 {var} 占位符的文案 */
+function tf(key, vars = {}) {
+  let text = t(key);
+  Object.entries(vars).forEach(([k, v]) => {
+    text = text.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));
+  });
+  return text;
+}
+
+/** 玩家显示名（你 / Player N） */
+function formatPlayerName(id) {
+  if (id === HUMAN_PLAYER_ID) return t('you_short');
+  return `${t('player_prefix')} ${id}`;
+}
+
+/** NPC 报牌状态行 */
+function formatNpcStatusLine(wires, bombs) {
+  return `${t('wire')}: ${wires} | ${t('bomb')}: ${bombs}`;
+}
+
+/**
+ * 更新全站语言：静态 data-i18n 节点 + 动态游戏 UI
+ * @param {string} lang 'zh' | 'en'
+ */
+function updateLanguage(lang) {
+  if (!i18n[lang]) return;
+  currentLang = lang;
+
+  if (typeof window !== 'undefined') {
+    window.currentLang = currentLang;
+  }
+
+  if (typeof document === 'undefined') return;
+
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = t('page_title');
+
+  const langSelect = document.getElementById('lang-select');
+  if (langSelect && langSelect.value !== lang) {
+    langSelect.value = lang;
+  }
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.getAttribute('data-i18n');
+    if (!key) return;
+    if (el.id === 'stat-knife-holder') return;
+    if (el.id === 'stat-bomb-state') return;
+    if (el.id === 'stat-phase-message') return;
+    if (el.id === 'human-role-badge' && window.BombGameApp?.game?.human) return;
+    if (el.id === 'end-outcome-text') return;
+    el.textContent = t(key);
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (key && 'placeholder' in el) el.placeholder = t(key);
+  });
+
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    const key = el.getAttribute('data-i18n-title');
+    if (key) el.title = t(key);
+  });
+
+  const playerCountSelect = document.getElementById('player-count-select');
+  if (playerCountSelect) {
+    Array.from(playerCountSelect.options).forEach((opt) => {
+      const n = opt.value;
+      opt.textContent = tf('players_count', { n });
+    });
+  }
+
+  if (typeof window !== 'undefined' && window.BombGameApp?.refreshLanguage) {
+    window.BombGameApp.refreshLanguage();
+  }
+}
+
+/** @deprecated 使用 updateLanguage */
+function setLanguage(lang) {
+  updateLanguage(lang);
+}
+
+function applyI18nToDocument() {
+  updateLanguage(currentLang);
+}
+
+// ---------------------------------------------------------------------------
 // 工具函数
 // ---------------------------------------------------------------------------
 
@@ -744,11 +963,13 @@ const CARD_FACE_CLASS = {
   [CardType.SAFE]: 'playing-card__face--safe',
 };
 
-const CARD_LABEL_ZH = {
-  [CardType.WIRE]: '引线',
-  [CardType.BOMB]: '炸弹',
-  [CardType.SAFE]: '安全',
-};
+function cardTypeLabel(cardType) {
+  return {
+    [CardType.WIRE]: t('wire'),
+    [CardType.BOMB]: t('bomb'),
+    [CardType.SAFE]: t('safe'),
+  }[cardType] || cardType;
+}
 
 class BombGameUI {
   constructor() {
@@ -759,10 +980,48 @@ class BombGameUI {
     this.els = {};
   }
 
+  refreshLanguage() {
+    if (this.els.humanRoleBadge && this.game?.human) {
+      this.renderHumanRole();
+    } else if (this.els.humanRoleBadge) {
+      this.els.humanRoleBadge.textContent = t('identity_hidden');
+    }
+    const nameEl = document.querySelector('.player0-panel__name');
+    if (nameEl) nameEl.textContent = t('you_player');
+    if (this.els.humanKnifeBadge) {
+      this.els.humanKnifeBadge.textContent = t('your_knife');
+    }
+    if (this.els.drawHintText) {
+      this.els.drawHintText.textContent = t('draw_hint');
+    }
+    this.refreshNpcPlayerNames();
+    if (this.game?.human) {
+      this.renderNpcAnnounceStatus();
+      this.renderStatus();
+      if (this.game.phase === GamePhase.AWAIT_ANNOUNCE) {
+        this.setPhaseMessage(
+          tf('phase_announce', { round: this.game.roundNumber }),
+        );
+      }
+    } else if (this.els.statPhaseMessage) {
+      this.els.statPhaseMessage.textContent = t('phase_wait');
+    }
+  }
+
+  refreshNpcPlayerNames() {
+    if (!this.game?.npcs) return;
+    this.game.npcs.forEach((npc) => {
+      const card = document.querySelector(`.npc-module[data-npc-id="${npc.id}"]`);
+      const nameEl = card?.querySelector('.npc-module__name');
+      if (nameEl) nameEl.textContent = formatPlayerName(npc.id);
+    });
+  }
+
   init() {
     if (typeof document === 'undefined') return;
 
     this.els = {
+      langSelect: document.getElementById('lang-select'),
       startOverlay: document.getElementById('start-overlay'),
       startForm: document.getElementById('start-form'),
       playerCountSelect: document.getElementById('player-count-select'),
@@ -817,6 +1076,15 @@ class BombGameUI {
     this.els.btnPlayAgain?.addEventListener('click', () => {
       this.resetToStartScreen();
     });
+
+    this.els.langSelect?.addEventListener('change', (e) => {
+      updateLanguage(e.target.value);
+    });
+
+    if (this.els.langSelect) {
+      this.els.langSelect.value = currentLang;
+    }
+    updateLanguage(currentLang);
   }
 
   startGame(playerCount) {
@@ -835,8 +1103,8 @@ class BombGameUI {
     this.renderHumanRole();
     this.renderAll();
 
-    const knifeName = this.formatSeatName(this.game.knifeHolderId);
-    this.setPhaseMessage(`开局抽签：【${knifeName}】获得首刀！`);
+    const knifeName = formatPlayerName(this.game.knifeHolderId);
+    this.setPhaseMessage(tf('phase_first_knife', { name: knifeName }));
 
     this.game.startRound();
     this.refreshAnnounceInputs();
@@ -859,7 +1127,7 @@ class BombGameUI {
   }
 
   formatSeatName(id) {
-    return id === HUMAN_PLAYER_ID ? '你' : `玩家 ${id}`;
+    return formatPlayerName(id);
   }
 
   setPhaseMessage(text) {
@@ -877,7 +1145,7 @@ class BombGameUI {
       const node = tpl.content.cloneNode(true);
       const card = node.querySelector('.npc-module');
       card.dataset.npcId = String(npc.id);
-      card.querySelector('.npc-module__name').textContent = `玩家 ${npc.id}`;
+      card.querySelector('.npc-module__name').textContent = formatPlayerName(npc.id);
       container.appendChild(node);
     });
 
@@ -900,7 +1168,7 @@ class BombGameUI {
         <div class="card-flip__face playing-card__face--safe"></div>
       </div>
     `;
-    wrap.setAttribute('aria-label', `第 ${cardIndex + 1} 张背牌`);
+    wrap.setAttribute('aria-label', tf('card_back_n', { n: cardIndex + 1 }));
     return wrap;
   }
 
@@ -948,6 +1216,10 @@ class BombGameUI {
       const b = card.querySelector('.npc-ann-bombs');
       if (w) w.textContent = String(entry.wires);
       if (b) b.textContent = String(entry.bombs);
+      const statusEl = card.querySelector('.npc-module__status');
+      if (statusEl) {
+        statusEl.textContent = formatNpcStatusLine(entry.wires, entry.bombs);
+      }
     }
   }
 
@@ -965,7 +1237,7 @@ class BombGameUI {
       if (card.cardType === CardType.BOMB) el.classList.add('playing-card--bomb');
       if (card.cardType === CardType.SAFE) el.classList.add('playing-card--safe');
       const label = node.querySelector('.playing-card__type');
-      if (label) label.textContent = CARD_LABEL_ZH[card.cardType] || card.cardType;
+      if (label) label.textContent = cardTypeLabel(card.cardType);
       container.appendChild(node);
     });
   }
@@ -977,10 +1249,10 @@ class BombGameUI {
 
     badge.classList.remove('role-badge--hidden', 'role-badge--red', 'role-badge--black');
     if (priv.role === Role.RED) {
-      badge.textContent = '好人';
+      badge.textContent = t('role_red');
       badge.classList.add('role-badge--red');
     } else {
-      badge.textContent = '坏人';
+      badge.textContent = t('role_black');
       badge.classList.add('role-badge--black');
     }
   }
@@ -1004,7 +1276,9 @@ class BombGameUI {
       pub.outcome === CampOutcome.BLACK_WIN &&
       this.game.lastDrawResult?.card?.cardType === CardType.BOMB;
     if (this.els.statBombState) {
-      this.els.statBombState.textContent = bombTriggered ? '已爆炸' : '未触发';
+      this.els.statBombState.textContent = bombTriggered
+        ? t('bomb_triggered')
+        : t('bomb_idle');
     }
     if (this.els.statusBomb) {
       this.els.statusBomb.classList.toggle('is-triggered', bombTriggered);
@@ -1028,7 +1302,9 @@ class BombGameUI {
   showAnnouncePanel() {
     this.els.announcePanel.hidden = false;
     this.els.drawHint.hidden = true;
-    this.setPhaseMessage(`第 ${this.game.roundNumber} 大轮 · 请报牌（可谎报）`);
+    this.setPhaseMessage(
+      tf('phase_announce', { round: this.game.roundNumber }),
+    );
   }
 
   hideAnnouncePanel() {
@@ -1060,9 +1336,9 @@ class BombGameUI {
   showDrawHintForHuman() {
     this.els.drawHint.hidden = false;
     if (this.els.drawHintText) {
-      this.els.drawHintText.textContent = '请点击某名对手的一张背牌进行抽取';
+      this.els.drawHintText.textContent = t('draw_hint');
     }
-    this.setPhaseMessage('你持有【刀】· 点击对手背牌抽牌');
+    this.setPhaseMessage(t('draw_hint_phase'));
   }
 
   hideDrawHint() {
@@ -1135,7 +1411,7 @@ class BombGameUI {
     clearTimeout(this.npcTurnTimer);
     const holderId = this.game.knifeHolderId;
     this.uiLocked = true;
-    this.setPhaseMessage(`NPC [${holderId}] 正在思考…`);
+    this.setPhaseMessage(tf('phase_npc_thinking', { id: holderId }));
     this.renderNpcHands();
 
     this.npcTurnTimer = setTimeout(() => {
@@ -1160,7 +1436,11 @@ class BombGameUI {
 
       if (strategy) {
         this.setPhaseMessage(
-          `玩家 ${wrap.draw.holderId} 抽牌 → ${this.formatSeatName(targetId)}（${strategy}）`,
+          tf('phase_npc_draw', {
+            holder: wrap.draw.holderId,
+            target: formatPlayerName(targetId),
+            strategy,
+          }),
         );
       }
 
@@ -1189,7 +1469,7 @@ class BombGameUI {
       const cls = CARD_FACE_CLASS[cardType];
       if (cls) face.classList.add(cls);
       const typeSpan = face.querySelector('.playing-card__type');
-      if (typeSpan) typeSpan.textContent = CARD_LABEL_ZH[cardType] || cardType;
+      if (typeSpan) typeSpan.textContent = cardTypeLabel(cardType);
     }
     flipEl.classList.remove('is-drawable');
     flipEl.classList.add('is-revealing', 'is-revealed');
@@ -1202,10 +1482,12 @@ class BombGameUI {
     this.uiLocked = false;
 
     if (wrap.draw?.card) {
-      const typeZh = CARD_LABEL_ZH[wrap.draw.card.cardType];
+      const typeZh = cardTypeLabel(wrap.draw.card.cardType);
       const holder = this.formatSeatName(wrap.draw.holderId);
       const target = this.formatSeatName(wrap.draw.targetId);
-      this.setPhaseMessage(`★ ${holder} 从 ${target} 处抽出【${typeZh}】`);
+      this.setPhaseMessage(
+        tf('phase_draw_result', { holder, target, card: typeZh }),
+      );
     }
 
     if (wrap.public?.outcome !== CampOutcome.ONGOING) {
@@ -1230,9 +1512,9 @@ class BombGameUI {
     this.hideDrawHint();
     this.uiLocked = true;
 
-    let text = '本轮结束，重新洗牌发牌';
+    let text = t('round_overlay_text');
     if (roundEndInfo.redistributed && roundEndInfo.nextMaxHand) {
-      text = `本轮结束！重新洗牌发牌（下轮每人最多 ${roundEndInfo.nextMaxHand} 张）`;
+      text = tf('round_overlay_text_next', { n: roundEndInfo.nextMaxHand });
     }
     if (this.els.roundOverlayText) this.els.roundOverlayText.textContent = text;
     if (this.els.roundOverlay) this.els.roundOverlay.hidden = false;
@@ -1272,23 +1554,23 @@ class BombGameUI {
 
     if (outcome === CampOutcome.RED_WIN) {
       overlay.classList.add('is-red-win');
-      if (textEl) textEl.textContent = '🎉 拆弹成功！好人胜利！';
+      if (textEl) textEl.textContent = t('win_red');
     } else {
       overlay.classList.add('is-black-win');
-      if (textEl) {
-        textEl.textContent = bombExploded
-          ? '💥 炸弹爆炸！坏人胜利！'
-          : '💥 时限耗尽仍有引线！坏人胜利！';
-      }
+      if (textEl) textEl.textContent = t('win_black');
     }
 
     if (list && rolesRevealed) {
       list.innerHTML = '';
-      const roleZh = { [Role.RED]: '好人', [Role.BLACK]: '坏人' };
+      const roleZh = { [Role.RED]: t('role_red'), [Role.BLACK]: t('role_black') };
       rolesRevealed.forEach((r) => {
         const li = document.createElement('li');
-        const name = r.isHuman ? '你 · 玩家 0' : `玩家 ${r.id}`;
-        li.textContent = `${name} → ${roleZh[r.role]}（${r.role}）`;
+        const name = r.isHuman ? t('you_player') : formatPlayerName(r.id);
+        li.textContent = tf('role_reveal', {
+          name,
+          role: roleZh[r.role],
+          code: r.role,
+        });
         list.appendChild(li);
       });
     }
@@ -1327,6 +1609,15 @@ if (typeof module !== 'undefined' && module.exports) {
     NPC,
     GameState,
     BombGameUI,
+    i18n,
+    currentLang,
+    t,
+    tf,
+    updateLanguage,
+    setLanguage,
+    applyI18nToDocument,
+    formatPlayerName,
+    formatNpcStatusLine,
     Role,
     CardType,
     CampOutcome,
@@ -1345,6 +1636,12 @@ if (typeof window !== 'undefined') {
   window.NPC = NPC;
   window.GameState = GameState;
   window.BombGameUI = BombGameUI;
+  window.i18n = i18n;
+  window.currentLang = currentLang;
+  window.t = t;
+  window.setLanguage = setLanguage;
+  window.updateLanguage = updateLanguage;
+  window.tf = tf;
   window.BombDefusalConstants = {
     Role,
     CardType,
@@ -1359,7 +1656,7 @@ if (typeof window !== 'undefined') {
 
   document.addEventListener('DOMContentLoaded', () => {
     const ui = new BombGameUI();
-    ui.init();
     window.BombGameApp = ui;
+    ui.init();
   });
 }
