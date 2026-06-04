@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="《拆炸弹》—— 纯单机策略卡牌心理战" />
+  <title>拆炸弹 · Bomb Defusal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="start-overlay" class="overlay overlay--start" role="dialog" aria-labelledby="start-title" aria-modal="true">
+    <div class="overlay__panel start-panel">
+      <header class="start-panel__header">
+        <h1 id="start-title" class="start-panel__title">拆炸弹</h1>
+        <p class="start-panel__subtitle">找出全部引线，或在心理战中引爆炸弹</p>
+      </header>
+      <form id="start-form" class="start-panel__form" novalidate>
+        <label class="start-panel__label" for="player-count-select">选择玩家人数（含你本人）</label>
+        <select id="player-count-select" class="start-panel__select" name="playerCount">
+          <option value="4">4 人</option>
+          <option value="5" selected>5 人</option>
+          <option value="6">6 人</option>
+          <option value="7">7 人</option>
+          <option value="8">8 人</option>
+        </select>
+        <p class="start-panel__hint">对应 3–7 名 NPC 对手</p>
+        <button type="submit" id="btn-start-game" class="btn btn--primary btn--large">开始游戏</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="game-app" class="game-app" hidden>
+    <!-- 上：NPC 横向网格 -->
+    <section class="game-zone game-zone--npcs" aria-label="对手区域">
+      <h2 class="zone-label">对手席位</h2>
+      <div id="npc-container" class="npc-container"></div>
+    </section>
+
+    <!-- 中：中央战场 -->
+    <section class="battlefield" aria-live="polite">
+      <div class="battlefield__metrics">
+        <div class="battle-metric">
+          <span class="battle-metric__label">大轮</span>
+          <span class="battle-metric__value">
+            <span id="stat-round-current">—</span> / <span id="stat-round-max">4</span>
+          </span>
+        </div>
+        <div class="battle-metric">
+          <span class="battle-metric__label">本轮回合</span>
+          <span class="battle-metric__value">
+            <span id="stat-draws-done">0</span> / <span id="stat-draws-total">—</span>
+          </span>
+        </div>
+        <div class="battle-metric battle-metric--wires">
+          <span class="battle-metric__label">引线</span>
+          <span class="battle-metric__value">
+            <span id="stat-wires-found">0</span> / <span id="stat-wires-total">—</span>
+          </span>
+        </div>
+        <div class="battle-metric battle-metric--bomb" id="status-bomb">
+          <span class="battle-metric__label">炸弹</span>
+          <span class="battle-metric__value" id="stat-bomb-state">未触发</span>
+        </div>
+      </div>
+
+      <div class="battlefield__knife-wrap">
+        <div class="battlefield__knife" id="table-center-knife" title="行动权">
+          <span class="battlefield__knife-icon">🔪</span>
+        </div>
+        <p class="battlefield__knife-holder">
+          当前持刀：<strong id="stat-knife-holder">—</strong>
+        </p>
+      </div>
+
+      <p class="battlefield__phase" id="stat-phase-message">等待开始…</p>
+    </section>
+
+    <!-- 下：玩家 0 控制面板 -->
+    <footer class="player0-panel" aria-label="你的控制面板">
+      <div class="player0-panel__grid">
+        <div class="player0-panel__identity">
+          <div class="player0-panel__avatar" aria-hidden="true">🧑</div>
+          <div>
+            <h3 class="player0-panel__name">你 · 玩家 0</h3>
+            <p class="player0-panel__role">
+              身份 <span id="human-role-badge" class="role-badge role-badge--hidden">？？？</span>
+            </p>
+            <span class="player0-panel__knife" id="human-knife-badge" hidden>🔪 你持刀</span>
+          </div>
+        </div>
+
+        <div class="player0-panel__hand-wrap">
+          <p class="player0-panel__hand-label">你的手牌</p>
+          <div id="human-hand" class="player0-hand" role="list"></div>
+        </div>
+
+        <div class="player0-panel__controls">
+          <section id="draw-hint" class="player0-panel__hint" hidden>
+            <p id="draw-hint-text">点击上方对手背牌抽取</p>
+          </section>
+          <section id="announce-panel" class="player0-panel__announce" hidden>
+            <h3 class="player0-panel__announce-title">你的报牌</h3>
+            <form id="announce-form" class="player0-panel__announce-form">
+              <label class="player0-panel__field">
+                宣称引线
+                <input type="number" id="input-announce-wires" min="0" max="9" value="0" />
+              </label>
+              <label class="player0-panel__field">
+                宣称炸弹
+                <input type="number" id="input-announce-bombs" min="0" max="9" value="0" />
+              </label>
+              <button type="submit" id="btn-submit-announce" class="btn btn--primary">确认报牌</button>
+            </form>
+          </section>
+        </div>
+      </div>
+    </footer>
+
+    <div id="round-overlay" class="overlay overlay--round" hidden role="dialog" aria-labelledby="round-overlay-title">
+      <div class="overlay__panel round-panel">
+        <h2 id="round-overlay-title" class="round-panel__title">本轮结束</h2>
+        <p id="round-overlay-text" class="round-panel__text">重新洗牌发牌中…</p>
+        <button type="button" id="btn-round-continue" class="btn btn--primary">继续下一轮</button>
+      </div>
+    </div>
+
+    <div id="end-overlay" class="overlay overlay--end" hidden role="dialog" aria-labelledby="end-title">
+      <div class="overlay__panel end-panel">
+        <h2 id="end-title" class="end-panel__title">对局结束</h2>
+        <p id="end-outcome-text" class="end-panel__outcome"></p>
+        <ul id="end-roles-list" class="end-panel__roles"></ul>
+        <button type="button" id="btn-play-again" class="btn btn--primary">再来一局</button>
+      </div>
+    </div>
+  </div>
+
+  <template id="npc-card-template">
+    <article class="npc-module" data-npc-id="">
+      <header class="npc-module__head">
+        <div class="npc-module__avatar" aria-hidden="true"></div>
+        <h4 class="npc-module__name"></h4>
+        <span class="npc-module__knife" hidden title="当前持刀">🔪</span>
+      </header>
+      <p class="npc-module__status" aria-label="报牌状态">
+        引线: <span class="npc-ann-wires">0</span>
+        <span class="npc-module__status-sep">|</span>
+        炸弹: <span class="npc-ann-bombs">0</span>
+      </p>
+      <div class="npc-hand-row" role="list"></div>
+    </article>
+  </template>
+
+  <template id="human-card-template">
+    <div class="playing-card playing-card--face-up" role="listitem">
+      <span class="playing-card__type"></span>
+    </div>
+  </template>
+
+  <script src="game.js"></script>
+</body>
+</html>
